@@ -1,44 +1,15 @@
-name: Music Lab Android APK Build
+steps:
+  - name: Checkout repository
+    uses: actions/checkout@v5 # v4 အစား v5 ပြောင်းပါ
 
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+  - name: Set up JDK 17
+    uses: actions/setup-java@v5 # v4 အစား v5 ပြောင်းပါ
+    with:
+      java-version: '17'
+      distribution: 'temurin'
 
-permissions:
-  contents: read
+  - name: Set up Gradle
+    uses: gradle/actions/setup-gradle@v5 # v4 အစား v5 ပြောင်းပါ
 
-concurrency:
-  group: android-build-${{ github.ref }}
-  cancel-in-progress: true
-
-jobs:
-  build:
-    name: Build Debug APK
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Build Music Lab APK
-        run: gradle --no-daemon clean assembleDebug
-
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Music-Lab-3.1.0-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
+  - name: Build Music Lab APK
+    run: ./gradlew clean assembleDebug --stacktrace # Error အတိအကျမြင်ရန် --stacktrace ထည့်ပါ
