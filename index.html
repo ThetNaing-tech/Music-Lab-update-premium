@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Music Learning Academy — Interactive Studio v3</title>
+  <style>
+    :root {
+      --bg-primary: #0f111a;
+      --bg-secondary: #181b28;
+      --bg-card: #1f2436;
+      --border: #2d344d;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --piano-white: #f8fafc;
+      --piano-white-active: #c7d2fe;
+      --piano-black: #0f172a;
+      --piano-black-active: #6366f1;
+      --highlight-scale: #a855f7;
+      --highlight-chord: #38bdf8;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Segoe UI', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(15, 17, 26, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      display: grid; place-items: center; font-size: 18px; font-weight: bold;
+    }
+    .brand-text h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .brand-text p { margin: 0; font-size: 11px; color: var(--text-secondary); }
+
+    nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; max-width: 100%; }
+    nav::-webkit-scrollbar { display: none; }
+
+    .nav-btn {
+      background: transparent; border: 1px solid transparent;
+      color: var(--text-secondary); padding: 8px 14px;
+      border-radius: 999px; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all 0.2s;
+    }
+    .nav-btn:hover { color: var(--text-primary); background: var(--bg-secondary); }
+    .nav-btn.active { background: var(--accent); color: #fff; }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 16px; padding-bottom: 72px; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .card-title { margin: 0; font-size: 17px; font-weight: 700; }
+    .card-subtitle { margin: 2px 0 0; font-size: 13px; color: var(--text-secondary); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      color: var(--text-primary); padding: 8px 14px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; user-select: none;
+    }
+    .btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-success { background: rgba(16, 185, 129, 0.2); border-color: var(--success); color: #6ee7b7; }
+    .btn-warning { background: rgba(245, 158, 11, 0.2); border-color: var(--warning); color: #fde68a; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: var(--danger); color: #fca5a5; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    select, input[type="number"], input[type="text"], textarea {
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      color: var(--text-primary); padding: 8px 10px; border-radius: 10px;
+      font-size: 13px; font-family: inherit;
+    }
+    input[type="range"] { accent-color: var(--accent); }
+
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .control-group { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-secondary); }
+
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; background: var(--accent-soft); color: #a5b4fc;
+    }
+    .badge-success { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+
+    .progress-bar { height: 8px; background: var(--bg-secondary); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #10b981); width: 0%; transition: width 0.3s ease; }
+
+    /* Virtual Piano */
+    .piano-wrapper { width: 100%; overflow-x: auto; padding: 12px 0 8px; touch-action: none; }
+    .piano-keys {
+      position: relative; display: flex; height: 190px; min-width: 560px;
+      user-select: none; touch-action: none; margin: 0 auto;
+    }
+    .key-white {
+      flex: 1; height: 100%; background: var(--piano-white); border: 1px solid #cbd5e1;
+      border-radius: 0 0 8px 8px; color: #334155; display: flex; flex-direction: column;
+      justify-content: flex-end; align-items: center; padding-bottom: 10px;
+      font-size: 11px; font-weight: 700; cursor: pointer; position: relative; z-index: 1;
+    }
+    .key-white.active { background: var(--piano-white-active); transform: translateY(2px); }
+    .key-white.highlight-scale { background: #e9d5ff; border-color: var(--highlight-scale); }
+    .key-black {
+      position: absolute; width: 4.5%; height: 60%; background: var(--piano-black);
+      border: 1px solid #334155; border-radius: 0 0 6px 6px; color: #e2e8f0;
+      display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+      padding-bottom: 8px; font-size: 9px; font-weight: 600; cursor: pointer; z-index: 2; transform: translateX(-50%);
+    }
+    .key-black.active { background: var(--piano-black-active); }
+    .key-black.highlight-scale { background: #7e22ce; }
+    .note-freq { font-size: 9px; opacity: 0.7; margin-top: 2px; }
+
+    /* Guitar Fretboard */
+    .fretboard-wrap { width: 100%; overflow-x: auto; padding: 10px 0; touch-action: none; }
+    .fretboard {
+      min-width: 820px; background: #261b14; border: 2px solid #4a3525;
+      border-radius: 12px; padding: 12px 10px; position: relative;
+    }
+    .fret-markers {
+      display: grid; grid-template-columns: 64px repeat(15, 1fr);
+      margin-bottom: 6px; font-size: 11px; color: #cbd5e1; text-align: center;
+    }
+    .fret-row {
+      display: grid; grid-template-columns: 64px repeat(15, 1fr);
+      align-items: center; height: 34px; position: relative;
+    }
+    .fret-row::after {
+      content: ''; position: absolute; left: 64px; right: 0; top: 50%;
+      height: 2px; background: linear-gradient(90deg, #d4d4d8, #71717a); z-index: 1; pointer-events: none;
+    }
+    .string-label {
+      font-size: 12px; font-weight: 700; color: #fde68a; text-align: center; z-index: 2;
+    }
+    .fret-cell {
+      height: 100%; border-right: 2px solid #78716c; display: flex;
+      align-items: center; justify-content: center; position: relative; z-index: 2; cursor: pointer;
+    }
+    .fret-cell.nut { border-right: 4px solid #f8fafc; background: rgba(255,255,255,0.04); }
+    .fret-dot {
+      width: 24px; height: 24px; border-radius: 50%; font-size: 10px; font-weight: 700;
+      display: grid; place-items: center; color: #fff; opacity: 0.15; transition: all 0.1s;
+    }
+    .fret-cell.in-scale .fret-dot { opacity: 0.92; background: var(--highlight-scale); }
+    .fret-cell.in-chord .fret-dot { opacity: 0.98; background: #0284c7; box-shadow: 0 0 10px rgba(56,189,248,0.7); }
+    .fret-cell.root-note .fret-dot { opacity: 1; background: var(--warning); color: #0f172a; }
+    .fret-cell.active .fret-dot { transform: scale(1.25); opacity: 1; background: var(--success); color: #0f172a; }
+
+    /* Chord Progression Chips & Edit Mode */
+    .progression-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .chord-chip {
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 14px;
+      cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.15s;
+    }
+    .chord-chip.playing { background: var(--accent); border-color: #a5b4fc; color: #fff; transform: scale(1.04); }
+    .chord-chip.editing { border-color: var(--warning); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35); }
+    .chip-meta { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+    .chord-chip.playing .chip-meta { color: #e0e7ff; }
+
+    .edit-panel {
+      margin-top: 14px; padding: 14px; border-radius: 12px;
+      background: rgba(15, 17, 26, 0.65); border: 1px dashed var(--warning); display: none;
+    }
+    .edit-panel.show { display: block; }
+
+    /* Metronome */
+    .beat-dots { display: flex; justify-content: center; gap: 12px; margin: 18px 0; flex-wrap: wrap; }
+    .beat-dot {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--bg-secondary); border: 2px solid var(--border);
+      display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--text-secondary);
+      transition: transform 0.08s, background 0.08s; cursor: pointer; user-select: none;
+    }
+    .beat-dot.level-2 { border-color: var(--warning); color: #fde68a; }
+    .beat-dot.level-0 { opacity: 0.35; border-style: dashed; }
+    .beat-dot.active { background: var(--accent); border-color: var(--accent-hover); color: #fff; transform: scale(1.22); }
+    .beat-dot.active.level-2 { background: var(--warning); border-color: #fde68a; color: #0f172a; }
+    .bpm-display { font-size: 48px; font-weight: 800; text-align: center; line-height: 1.1; }
+
+    /* Drum Sequencer */
+    .seq-grid { overflow-x: auto; padding-bottom: 6px; }
+    .seq-row { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; min-width: 680px; }
+    .seq-label {
+      width: 112px; font-size: 12px; font-weight: 700; color: var(--text-secondary);
+      flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding-right: 6px;
+    }
+    .seq-step {
+      flex: 1; height: 32px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: 6px; cursor: pointer; transition: all 0.08s;
+    }
+    .seq-step:nth-child(4n+2) { border-left: 2px solid #475569; }
+    .seq-step.on { background: var(--accent); border-color: var(--accent-hover); }
+    .seq-step.fill-on { background: var(--warning); border-color: #fde68a; }
+    .seq-step.current { box-shadow: inset 0 0 0 2px #fff; }
+    .seq-header-row { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; min-width: 680px; }
+    .seq-header-num { flex: 1; text-align: center; font-size: 10px; color: var(--text-secondary); }
+
+    /* Melody Piano Roll */
+    .roll-grid { overflow-x: auto; padding-bottom: 6px; }
+    .roll-row { display: flex; align-items: center; gap: 3px; margin-bottom: 3px; min-width: 680px; }
+    .roll-label { width: 52px; font-size: 11px; font-weight: 700; color: var(--text-secondary); flex-shrink: 0; }
+    .roll-cell {
+      flex: 1; height: 24px; background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: 4px; cursor: pointer;
+    }
+    .roll-cell.on { background: var(--success); border-color: #6ee7b7; }
+    .roll-cell.current { box-shadow: inset 0 0 0 2px #fff; }
+
+    /* Lessons / Quiz / Stats */
+    .lesson-item {
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .lesson-item h4 { margin: 0; font-size: 15px; }
+    .lesson-item p { margin: 0; font-size: 13px; color: var(--text-secondary); }
+    .quiz-option {
+      width: 100%; text-align: left; padding: 10px 14px; margin-bottom: 8px;
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text-primary); cursor: pointer; font-size: 13px;
+    }
+    .quiz-option.correct { background: rgba(16, 185, 129, 0.2); border-color: var(--success); }
+    .quiz-option.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); }
+    .feedback-box {
+      padding: 10px 14px; border-radius: 10px; font-size: 13px; margin-top: 8px;
+      background: var(--bg-secondary); border-left: 4px solid var(--accent);
+    }
+    .stat-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .stat-value { font-size: 24px; font-weight: 800; color: var(--accent-hover); }
+    .stat-label { font-size: 12px; color: var(--text-secondary); }
+
+    /* Premium mobile-first academy redesign */
+    :root { --bg-primary:#090d18; --bg-secondary:#131a2b; --bg-card:#151e31; --border:rgba(148,163,184,.14); --accent:#7867f5; --accent-hover:#a99cff; --text-secondary:#9ba8bf; }
+    body { background:radial-gradient(ellipse at 12% 0%,rgba(93,76,190,.15),transparent 34%),var(--bg-primary); letter-spacing:.01em; }
+    .app-header { padding:13px max(18px, calc((100vw - 1180px)/2)); background:rgba(9,13,24,.88); border-bottom:1px solid rgba(148,163,184,.12); gap:18px; }
+    .brand-icon { width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#8d7cff,#6249dc);box-shadow:0 8px 24px rgba(110,88,235,.3); }
+    .brand-text h1 {font-size:17px;letter-spacing:.02em}.brand-text p{font-size:9px;letter-spacing:.18em;color:#8d9ab2}
+    .header-status {margin-left:auto;color:#9ba8bf;font-size:11px;white-space:nowrap}
+    .status-dot,.live-pill i {display:inline-block;width:7px;height:7px;border-radius:50%;background:#48d6a2;box-shadow:0 0 10px rgba(72,214,162,.65);margin-right:7px}
+    #mainNav {width:100%;max-width:none;gap:5px;padding:2px 0 0}
+    .nav-btn {border-radius:11px;padding:9px 13px;font-size:12px}
+    .nav-btn.active {background:linear-gradient(135deg,#7968f6,#5d4bd2);box-shadow:0 5px 16px rgba(103,84,225,.22)}
+    main {max-width:1180px;padding:24px 20px 60px}
+    .card {background:linear-gradient(145deg,rgba(26,36,57,.96),rgba(18,26,43,.98));border:1px solid rgba(154,169,199,.13);border-radius:20px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,.12)}
+    .welcome-hero {position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;min-height:238px;padding:30px 32px;border-radius:24px;background:linear-gradient(112deg,#282452 0%,#292b60 48%,#17465a 100%);border:1px solid rgba(185,177,255,.22);box-shadow:0 18px 45px rgba(22,20,62,.28);margin-bottom:28px}
+    .hero-copy{position:relative;z-index:2;max-width:590px}.eyebrow{display:block;color:#a99cff;font-size:9px;font-weight:800;letter-spacing:.19em;margin-bottom:8px}
+    .welcome-hero h2{font-size:clamp(23px,4vw,34px);line-height:1.35;margin:0 0 8px;font-weight:800}.welcome-hero h2 span{color:#d5d0ff}
+    .welcome-hero p{margin:0 0 20px;color:#c0c8df;font-size:13px}
+    .hero-cta{border:0;border-radius:12px;padding:11px 17px;background:#fff;color:#282452;font-size:12px;font-weight:800;box-shadow:0 7px 20px rgba(0,0,0,.16)}.hero-cta span{margin-left:14px}
+    .hero-art{position:relative;width:190px;height:170px;display:grid;place-items:center;flex-shrink:0}.music-disc{width:138px;height:138px;border-radius:50%;display:grid;place-items:center;font-size:65px;color:#e6e2ff;background:radial-gradient(circle,#6d5ce2 0 18%,#28224f 19% 32%,#9c8cff 33% 35%,#342d68 36% 58%,#161d37 59%);box-shadow:0 0 55px rgba(165,147,255,.36)}
+    .note{position:absolute;color:#e1dcff;font-size:28px}.note-a{top:3px;right:20px}.note-b{bottom:6px;left:8px}
+    .hero-orb{position:absolute;border-radius:50%;filter:blur(1px);background:rgba(188,174,255,.09)}.orb-one{width:240px;height:240px;right:12%;top:-145px}.orb-two{width:170px;height:170px;right:-55px;bottom:-105px}
+    .section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:26px 2px 14px}.section-heading h3,.quick-card h3{font-size:19px;margin:0;font-weight:750}.section-heading .eyebrow{margin-bottom:4px}.live-pill{font-size:9px;color:#9ba8bf;letter-spacing:.12em;padding:7px 10px;border:1px solid var(--border);border-radius:99px}.live-pill i{width:6px;height:6px}
+    .stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stats-grid .stat-box{position:relative;min-width:0;padding:17px;border-radius:17px;background:linear-gradient(145deg,#18243a,#121a2b);border:1px solid var(--border)}
+    .stat-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:rgba(132,112,255,.15);color:#b7aaff;font-size:17px;margin-bottom:10px}
+    .stat-value{font-size:27px;color:#c0b6ff;line-height:1.15}.stat-label{font-size:11px;line-height:1.5;margin-top:5px}.progress-bar{height:5px;margin-top:12px;background:#273149}.progress-fill{background:linear-gradient(90deg,#8978ff,#52d8b1)}
+    .studio-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .studio-tile{position:relative;min-height:135px;text-align:left;padding:17px;border-radius:18px;border:1px solid rgba(163,174,208,.14);color:#f4f5ff;display:flex;flex-direction:column;align-items:flex-start;gap:5px;overflow:hidden;transition:transform .18s,border-color .18s}
+    .studio-tile:active{transform:scale(.98)}.tile-piano{background:linear-gradient(135deg,#302b62,#1b2440)}.tile-guitar{background:linear-gradient(135deg,#254a55,#182b3b)}.tile-drums{background:linear-gradient(135deg,#55364e,#2b223c)}.tile-theory{background:linear-gradient(135deg,#3d416b,#202a45)}.tile-learn{background:linear-gradient(135deg,#245247,#192f3b)}.tile-quiz{background:linear-gradient(135deg,#59452d,#30283a)}
+    .tile-icon{font-size:25px;margin-bottom:8px}.tile-title{font-size:13px;font-weight:800}.tile-desc{font-size:10px;color:#b6c0d4}.tile-arrow{position:absolute;right:15px;top:15px;color:#c7c1ff;font-size:17px}
+    .home-bottom-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-top:16px}.roadmap-card,.quick-card{margin:0}.compact{margin:0 0 13px}.roadmap-list{display:grid;gap:2px}.roadmap-list>div{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(148,163,184,.1)}.roadmap-list b{font-size:11px;color:#a99cff;background:rgba(132,112,255,.12);padding:7px;border-radius:9px}.roadmap-list span{display:flex;flex-direction:column;gap:2px;min-width:0}.roadmap-list strong{font-size:12px}.roadmap-list small{font-size:10px;color:var(--text-secondary)}.roadmap-list em{margin-left:auto;color:#75dcb8;font-style:normal}
+    .quick-card p{font-size:12px;line-height:1.65;color:var(--text-secondary)}.quick-card .btn{margin:6px 0 12px}.quick-link{display:flex;justify-content:space-between;width:100%;border:0;border-top:1px solid var(--border);background:none;color:#c8c3ff;padding:11px 0;font-size:11px;text-align:left}
+    .mobile-bottom-nav{display:none}
+    @media(max-width:700px){
+      .app-header{position:relative;padding:12px 16px 10px;display:flex;flex-wrap:wrap;gap:8px}
+      .brand-icon{width:38px;height:38px}.brand-text h1{font-size:15px}.brand-text p{font-size:8px}.header-status{font-size:9px}
+      #mainNav{display:none}
+      main{padding:14px 14px 100px}
+      .welcome-hero{min-height:205px;padding:22px 20px;border-radius:21px;margin-bottom:22px}
+      .welcome-hero h2{font-size:23px}.welcome-hero p{font-size:11px;max-width:245px}.hero-art{width:100px;height:120px;margin-right:-10px}.music-disc{width:94px;height:94px;font-size:44px}.note{font-size:20px}
+      .section-heading{margin:21px 2px 12px}.section-heading h3,.quick-card h3{font-size:17px}.muted-caption{font-size:9px;color:var(--text-secondary)}
+      .stats-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.stats-grid .stat-box{padding:11px 9px;border-radius:14px}.stat-icon{width:25px;height:25px;font-size:14px;margin-bottom:8px}.stat-value{font-size:21px}.stat-label{font-size:9px;min-height:27px}.progress-bar{margin-top:8px}
+      .studio-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.studio-tile{min-height:120px;padding:14px;border-radius:15px}.tile-icon{font-size:23px}.tile-title{font-size:12px}.tile-desc{font-size:9px}
+      .home-bottom-grid{grid-template-columns:1fr;gap:10px}.card{padding:16px;border-radius:17px}.roadmap-list small{font-size:10px}
+      .mobile-bottom-nav{position:fixed;z-index:500;left:10px;right:10px;bottom:max(9px,env(safe-area-inset-bottom));display:flex;justify-content:space-around;align-items:center;padding:7px 5px calc(7px + env(safe-area-inset-bottom));border:1px solid rgba(173,183,220,.16);border-radius:19px;background:rgba(17,23,39,.94);backdrop-filter:blur(18px);box-shadow:0 10px 35px rgba(0,0,0,.42)}
+      .mobile-bottom-nav .nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:54px;padding:5px 9px;border:0;background:transparent;color:#8e9ab2;border-radius:12px}
+      .mobile-bottom-nav .nav-btn span{font-size:19px;line-height:1.2}.mobile-bottom-nav .nav-btn small{font-size:9px;font-weight:650}.mobile-bottom-nav .nav-btn.active{color:#fff;background:rgba(126,108,255,.2);box-shadow:none}
+      .tab-panel .card{margin-bottom:12px}.card-title{font-size:16px}.card-subtitle{font-size:11px}
+    }
+    @media(max-width:380px){.header-status{display:none}.welcome-hero{padding:19px 16px}.welcome-hero h2{font-size:20px}.hero-art{width:82px}.music-disc{width:78px;height:78px;font-size:37px}.stats-grid .stat-box{padding:9px 7px}.stat-value{font-size:18px}.stat-label{font-size:8px}.mobile-bottom-nav .nav-btn{min-width:48px;padding:5px 6px}}
+    @media(orientation:landscape) and (max-height:500px) and (max-width:950px){
+      .app-header{padding:7px 14px}.brand-icon{width:30px;height:30px}.brand-text h1{font-size:13px}#mainNav{display:flex;overflow-x:auto}.mobile-bottom-nav{display:none}main{padding:12px 16px}.welcome-hero{min-height:150px}.hero-art{height:110px}
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">♪</div>
+      <div class="brand-text">
+        <h1>Music Academy</h1>
+        <p>LEARN • PLAY • CREATE</p>
+      </div>
+    </div>
+    <div class="header-status"><span class="status-dot"></span> Your music studio</div>
+    <nav id="mainNav" aria-label="Main navigation">
+      <button class="nav-btn active" data-tab="home">Home</button>
+      <button class="nav-btn" data-tab="learn">သင်ခန်းစာ</button>
+      <button class="nav-btn" data-tab="piano">Piano</button>
+      <button class="nav-btn" data-tab="guitar">Guitar</button>
+      <button class="nav-btn" data-tab="chords">Chords</button>
+      <button class="nav-btn" data-tab="metronome">Metronome</button>
+      <button class="nav-btn" data-tab="studio">Studio</button>
+      <button class="nav-btn" data-tab="quiz">Quiz</button>
+      <button class="nav-btn" data-tab="notes">My Space</button>
+    </nav>
+  </header>
+
+    <!-- HOME -->
+    <section id="tab-home" class="tab-panel active home-dashboard">
+      <section class="welcome-hero">
+        <div class="hero-orb orb-one"></div><div class="hero-orb orb-two"></div>
+        <div class="hero-copy">
+          <span class="eyebrow">YOUR PERSONAL MUSIC STUDIO</span>
+          <h2>မင်္ဂလာပါ 👋<br><span>ဂီတခရီးစဉ်ကို စလိုက်ရအောင်</span></h2>
+          <p>Learn the theory. Practice your skills. Create your own music.</p>
+          <button class="hero-cta" onclick="switchTab('learn')">Start Learning <span>→</span></button>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="music-disc">♫</div><span class="note note-a">♪</span><span class="note note-b">♫</span></div>
+      </section>
+
+      <div class="section-heading">
+        <div><span class="eyebrow">YOUR OVERVIEW</span><h3>Learning Dashboard</h3></div>
+        <span class="live-pill"><i></i> YOUR PROGRESS</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box stat-featured"><span class="stat-icon">▤</span><div class="stat-value" id="statLessons">0 / 7</div><div class="stat-label">ပြီးမြောက်သော သင်ခန်းစာများ</div><div class="progress-bar"><div class="progress-fill" id="progressLessons"></div></div></div>
+        <div class="stat-box"><span class="stat-icon">♫</span><div class="stat-value" id="statQuizScore">0%</div><div class="stat-label">Ear Training ရမှတ်</div><div class="progress-bar"><div class="progress-fill" id="progressQuiz"></div></div></div>
+        <div class="stat-box"><span class="stat-icon">☆</span><div class="stat-value" id="statSavedProg">0</div><div class="stat-label">Bookmark & Notes</div></div>
+      </div>
+
+      <div class="section-heading tools-heading">
+        <div><span class="eyebrow">EXPLORE YOUR INSTRUMENTS</span><h3>Music Studio</h3></div>
+        <span class="muted-caption">Choose a tool to practice</span>
+      </div>
+      <div class="studio-grid">
+        <button class="studio-tile tile-piano" onclick="switchTab('piano')"><span class="tile-icon">🎹</span><span class="tile-title">Virtual Piano</span><span class="tile-desc">Play notes & melodies</span><span class="tile-arrow">↗</span></button>
+        <button class="studio-tile tile-guitar" onclick="switchTab('guitar')"><span class="tile-icon">🎸</span><span class="tile-title">Guitar Studio</span><span class="tile-desc">Explore the fretboard</span><span class="tile-arrow">↗</span></button>
+        <button class="studio-tile tile-drums" onclick="switchTab('studio')"><span class="tile-icon">🥁</span><span class="tile-title">Song Studio</span><span class="tile-desc">Beats, melody & MIDI</span><span class="tile-arrow">↗</span></button>
+        <button class="studio-tile tile-theory" onclick="switchTab('chords')"><span class="tile-icon">🎼</span><span class="tile-title">Chords & Scales</span><span class="tile-desc">Build your music theory</span><span class="tile-arrow">↗</span></button>
+        <button class="studio-tile tile-learn" onclick="switchTab('learn')"><span class="tile-icon">📚</span><span class="tile-title">Lessons</span><span class="tile-desc">Learn step by step</span><span class="tile-arrow">↗</span></button>
+        <button class="studio-tile tile-quiz" onclick="switchTab('quiz')"><span class="tile-icon">🎧</span><span class="tile-title">Ear Training</span><span class="tile-desc">Train your musical ear</span><span class="tile-arrow">↗</span></button>
+      </div>
+
+      <div class="home-bottom-grid">
+        <div class="card roadmap-card"><div class="section-heading compact"><div><span class="eyebrow">YOUR LEARNING PATH</span><h3>Master Plan</h3></div><span class="badge badge-success">6 Phases</span></div>
+          <div class="roadmap-list">
+            <div><b>01</b><span><strong>Core & Theory</strong><small>Piano, chords, metronome & ear training</small></span><em>✓</em></div>
+            <div><b>02</b><span><strong>Instruments</strong><small>Interactive guitar fretboard & tuning</small></span><em>✓</em></div>
+            <div><b>03</b><span><strong>Create & Export</strong><small>Drums, piano roll, projects & MIDI</small></span><em>♫</em></div>
+            <div><b>04</b><span><strong>Next-Level Tools</strong><small>Offline mode, audio analysis & vocal pitch</small></span><em>→</em></div>
+          </div>
+        </div>
+        <div class="card quick-card"><span class="eyebrow">QUICK ACCESS</span><h3>Keep creating</h3><p>Open your creative workspace and continue building your next track.</p><button class="btn btn-primary" onclick="switchTab('studio')">Open Song Studio <span>→</span></button><button class="quick-link" onclick="switchTab('metronome')">Open Metronome <span>↗</span></button><button class="quick-link" onclick="switchTab('notes')">My Space & Notes <span>↗</span></button></div>
+      </div>
+    </section>
+
+    <!-- LEARN -->
+    <section id="tab-learn" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Music Education Curriculum</h2>
+            <p class="card-subtitle">သင်ခန်းစာတစ်ခုစီကို ဖတ်ရှုပြီး လက်တွေ့စမ်းသပ်ရန် ခလုတ်ကို နှိပ်ပါ</p>
+          </div>
+        </div>
+        <div class="grid-2" id="lessonsContainer"></div>
+      </div>
+    </section>
+
+    <!-- PIANO -->
+    <section id="tab-piano" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Advanced Virtual Piano</h2>
+            <p class="card-subtitle">Multi-touch (pointer events), Polyphony, Sustain & Scale Highlighting</p>
+          </div>
+          <div style="font-size:13px; color:var(--accent-hover); font-weight:700;" id="activeNoteDisplay">Note: —</div>
+        </div>
+        <div class="controls-row">
+          <div class="control-group">
+            <label>Octave:</label>
+            <button class="btn btn-sm" id="octDown">−</button>
+            <span id="octLabel" style="color:var(--text-primary); font-weight:700;">C4</span>
+            <button class="btn btn-sm" id="octUp">+</button>
+          </div>
+          <div class="control-group">
+            <label>Range:</label>
+            <select id="pianoOctaves">
+              <option value="1">1 Octave</option>
+              <option value="2" selected>2 Octaves</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Instrument:</label>
+            <select id="pianoWave">
+              <option value="triangle">Electric Piano</option>
+              <option value="sine">Soft Sine</option>
+              <option value="sawtooth">Synth Lead</option>
+              <option value="square">Retro Organ</option>
+            </select>
+          </div>
+          <button class="btn btn-sm" id="sustainBtn">Sustain: OFF</button>
+          <div class="control-group">
+            <label>Vol:</label>
+            <input type="range" id="masterVol" min="0" max="1" step="0.05" value="0.65" style="width:90px;">
+          </div>
+        </div>
+        <div class="piano-wrapper">
+          <div class="piano-keys" id="pianoKeys"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GUITAR FRETBOARD -->
+    <section id="tab-guitar" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Interactive Guitar Fretboard (0–15 Frets)</h2>
+            <p class="card-subtitle">Tuning ရွေးချယ်ခြင်း၊ Chord/Scale Highlight ပြသခြင်းနှင့် Strum Preview</p>
+          </div>
+          <div style="font-size:13px; color:#fde68a; font-weight:700;" id="guitarNoteDisplay">String/Fret: —</div>
+        </div>
+        <div class="controls-row">
+          <div class="control-group">
+            <label>Tuning:</label>
+            <select id="guitarTuning">
+              <option value="standard">Standard (E2 A2 D3 G3 B3 E4)</option>
+              <option value="dropd">Drop D (D2 A2 D3 G3 B3 E4)</option>
+              <option value="openg">Open G (D2 G2 D3 G3 B3 D4)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Highlight:</label>
+            <select id="guitarHighlightMode">
+              <option value="chord">Current Chord (Chords tab)</option>
+              <option value="scale">Current Scale (Chords tab)</option>
+              <option value="none">None</option>
+            </select>
+          </div>
+          <button class="btn btn-sm btn-primary" id="strumChordBtn">♪ Strum Current Chord</button>
+          <span class="badge" style="background:rgba(245,158,11,0.2); color:#fde68a;">Root</span>
+          <span class="badge" style="background:rgba(2,132,199,0.25); color:#7dd3fc;">Chord Tone</span>
+          <span class="badge" style="background:rgba(168,85,247,0.25); color:#e9d5ff;">Scale Tone</span>
+        </div>
+        <div class="fretboard-wrap">
+          <div class="fretboard" id="guitarFretboard"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHORDS & SCALES -->
+    <section id="tab-chords" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Chord & Scale Explorer</h2>
+            <p class="card-subtitle">Chord Formula, Inversion, Instrument ရွေးချယ်မှုနှင့် Arpeggio</p>
+          </div>
+        </div>
+        <div class="controls-row">
+          <div class="control-group"><label>Root:</label><select id="chordRoot"></select></div>
+          <div class="control-group">
+            <label>Quality:</label>
+            <select id="chordType">
+              <option value="major">Major (1 - 3 - 5)</option>
+              <option value="minor">Minor (1 - ♭3 - 5)</option>
+              <option value="dim">Diminished</option>
+              <option value="aug">Augmented</option>
+              <option value="sus2">Sus2</option>
+              <option value="sus4">Sus4</option>
+              <option value="maj7">Major 7th</option>
+              <option value="min7">Minor 7th</option>
+              <option value="dom7">Dominant 7th</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Inversion:</label>
+            <select id="chordInversion">
+              <option value="0">Root Position</option>
+              <option value="1">1st Inversion</option>
+              <option value="2">2nd Inversion</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="playChordBtn">▶ Play</button>
+          <button class="btn" id="playArpBtn">♪ Arpeggio</button>
+          <button class="btn btn-success" id="addToProgBtn">+ Add to Progression</button>
+        </div>
+        <div class="stat-box" style="margin-bottom:14px;">
+          <div style="font-size:15px; font-weight:700;" id="chordNameDisplay">C Major</div>
+          <div style="font-size:13px; color:var(--text-secondary);" id="chordNotesDisplay">Notes: C – E – G | Formula: 1 – 3 – 5</div>
+        </div>
+        <h4 style="margin:0 0 8px; font-size:14px;">Scale Explorer</h4>
+        <div class="controls-row">
+          <div class="control-group"><label>Scale Root:</label><select id="scaleRoot"></select></div>
+          <div class="control-group">
+            <label>Scale:</label>
+            <select id="scaleType">
+              <option value="major">Major</option>
+              <option value="minor">Natural Minor</option>
+              <option value="harmonic">Harmonic Minor</option>
+              <option value="pentatonic">Major Pentatonic</option>
+              <option value="minorPentatonic">Minor Pentatonic</option>
+              <option value="blues">Blues</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="playScaleBtn">▶ Play Scale</button>
+          <button class="btn" id="highlightScaleBtn">Highlight on Piano</button>
+        </div>
+        <div class="stat-box">
+          <div style="font-size:14px; font-weight:700;" id="scaleNotesDisplay">Notes: C – D – E – F – G – A – B</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Chord Progression Builder (Edit Mode + Multi-Instrument)</h3>
+            <p class="card-subtitle">Chord တစ်ခုချင်းစီကို Edit လုပ်ခြင်း၊ Instrument ပြောင်းခြင်းနှင့် BPM ဖြင့် Loop ဖွင့်ခြင်း</p>
+          </div>
+          <div class="controls-row" style="margin:0;">
+            <button class="btn btn-sm btn-warning" id="chordEditModeBtn">✎ Edit Mode: OFF</button>
+            <button class="btn btn-sm btn-primary" id="playProgBtn">▶ Play Loop</button>
+            <button class="btn btn-sm btn-danger" id="clearProgBtn">Clear</button>
+          </div>
+        </div>
+        <div class="controls-row">
+          <div class="control-group">
+            <label>Instrument:</label>
+            <select id="progInstrument">
+              <option value="epiano">Electric Piano</option>
+              <option value="guitar">Acoustic Guitar (Strum)</option>
+              <option value="pad">Ambient Synth Pad</option>
+              <option value="strings">Warm Strings</option>
+              <option value="bass">Bass Guitar (Root)</option>
+              <option value="organ">Classic Organ</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>BPM:</label>
+            <input type="number" id="progBpm" value="120" min="50" max="200" style="width:68px;">
+          </div>
+          <div class="control-group">
+            <label>Preset:</label>
+            <select id="progPreset">
+              <option value="pop">Pop (Am – F – C – G)</option>
+              <option value="ballad">Ballad (C – G – Am – F)</option>
+              <option value="sad">Sentimental (Em – C – G – D)</option>
+              <option value="myanmar">Chit Tae Thu Lay (A – E – D – Bm – E7)</option>
+              <option value="jazz">Jazz ii-V-I (Dm7 – G7 – Cmaj7)</option>
+            </select>
+            <button class="btn btn-sm" id="loadProgPresetBtn">Load</button>
+          </div>
+        </div>
+        <div class="progression-bar" id="progressionBar"></div>
+        <div class="edit-panel" id="chordEditPanel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="color:#fde68a;">Editing Chord Slot #<span id="editSlotNum">1</span></strong>
+            <button class="btn btn-sm" onclick="closeChordEdit()">Close</button>
+          </div>
+          <div class="controls-row" style="margin-bottom:0;">
+            <div class="control-group"><label>Root:</label><select id="editRoot"></select></div>
+            <div class="control-group">
+              <label>Quality:</label>
+              <select id="editType">
+                <option value="major">Major</option>
+                <option value="minor">Minor</option>
+                <option value="dim">Dim</option>
+                <option value="aug">Aug</option>
+                <option value="sus2">Sus2</option>
+                <option value="sus4">Sus4</option>
+                <option value="maj7">Maj7</option>
+                <option value="min7">Min7</option>
+                <option value="dom7">7</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>Inv:</label>
+              <select id="editInv"><option value="0">Root</option><option value="1">1st</option><option value="2">2nd</option></select>
+            </div>
+            <div class="control-group"><label>Beats:</label><input type="number" id="editBeats" value="4" min="1" max="8" style="width:58px;"></div>
+            <button class="btn btn-sm btn-primary" id="saveChordEditBtn">Save</button>
+            <button class="btn btn-sm" id="moveChordLeftBtn">← Move</button>
+            <button class="btn btn-sm" id="moveChordRightBtn">Move →</button>
+            <button class="btn btn-sm btn-danger" id="deleteChordEditBtn">Delete</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- METRONOME -->
+    <section id="tab-metronome" class="tab-panel">
+      <div class="card" style="max-width:680px; margin:0 auto;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Advanced Metronome (Edit Mode + Tap Tempo)</h2>
+            <p class="card-subtitle">Edit Mode ဖွင့်၍ Beat တစ်ခုချင်းစီကို နှိပ်ပြီး Accent / Normal / Mute ပြောင်းလဲနိုင်ပါသည်</p>
+          </div>
+          <button class="btn btn-sm btn-warning" id="metroEditBtn">✎ Edit Mode: OFF</button>
+        </div>
+        <div class="bpm-display"><span id="bpmValue">120</span> <span style="font-size:18px; color:var(--text-secondary);">BPM</span></div>
+        <div class="beat-dots" id="beatDots"></div>
+        <p id="metroEditHint" style="text-align:center; font-size:12px; color:#fde68a; display:none; margin:0 0 10px;">
+          Beat အဝိုင်းများကို နှိပ်ပါ: <strong>ရွှေရောင် = Accent</strong> • <strong>အပြာ = Normal</strong> • <strong>မှိန် = Mute</strong>
+        </p>
+        <div class="controls-row" style="justify-content:center;">
+          <input type="range" id="bpmSlider" min="30" max="240" value="120" style="width:240px;">
+          <input type="number" id="bpmInput" min="30" max="240" value="120" style="width:70px;">
+        </div>
+        <div class="controls-row" style="justify-content:center;">
+          <div class="control-group">
+            <label>Time Sig:</label>
+            <select id="timeSig">
+              <option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option>
+              <option value="5">5/4</option><option value="6">6/8</option><option value="7">7/8</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Subdivision:</label>
+            <select id="subdivision">
+              <option value="1">Quarter (1x)</option><option value="2">Eighth (2x)</option>
+              <option value="3">Triplet (3x)</option><option value="4">Sixteenth (4x)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Sound:</label>
+            <select id="metroSound">
+              <option value="beep">Digital Beep</option><option value="wood">Woodblock</option><option value="tick">Sharp Tick</option>
+            </select>
+          </div>
+        </div>
+        <div class="controls-row" style="justify-content:center; margin-top:16px;">
+          <button class="btn btn-primary" id="metroToggleBtn" style="min-width:130px;">▶ Start</button>
+          <button class="btn btn-success" id="tapTempoBtn" style="min-width:120px;">Tap Tempo</button>
+          <button class="btn btn-sm" id="metroResetBtn">Reset Accents</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SONG STUDIO -->
+    <section id="tab-studio" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Song Creation Studio — Full 9-Piece Drum Sequencer</h2>
+            <p class="card-subtitle">Presets, Auto-Fill Steps နှင့် FL Studio Mobile တွင် ပြန်ဖွင့်နိုင်မည့် Standard MIDI Export</p>
+          </div>
+          <div class="controls-row" style="margin:0;">
+            <div class="control-group"><label>BPM:</label><input type="number" id="studioBpm" value="124" min="60" max="200" style="width:68px;"></div>
+            <button class="btn btn-primary" id="seqPlayBtn">▶ Play Beat</button>
+            <button class="btn btn-success" id="exportMidiBtn">⬇ Export .MID</button>
+            <button class="btn btn-sm" id="exportJsonBtn">Save JSON</button>
+            <button class="btn btn-sm btn-danger" id="seqClearBtn">Clear</button>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <div class="control-group">
+            <label>Drum Preset:</label>
+            <select id="drumPresetSelect">
+              <option value="poprock">Pop Rock (124 BPM)</option>
+              <option value="dance">Dance / Disco (122 BPM)</option>
+              <option value="hiphop">Hip-Hop / Boom Bap (92 BPM)</option>
+              <option value="ballad">Slow Ballad (76 BPM)</option>
+              <option value="bossa">Acoustic / Groove (110 BPM)</option>
+              <option value="edm">EDM Four-on-the-Floor (128 BPM)</option>
+            </select>
+            <button class="btn btn-sm" id="loadDrumPresetBtn">Load</button>
+          </div>
+          <div class="control-group">
+            <label>Fill Mode:</label>
+            <select id="fillModeSelect">
+              <option value="off">Off (Main Only)</option>
+              <option value="every2">Auto Fill every 2 Bars</option>
+              <option value="every4" selected>Auto Fill every 4 Bars</option>
+              <option value="fillOnly">Loop Fill Only</option>
+            </select>
+          </div>
+          <button class="btn btn-sm btn-warning" id="toggleFillViewBtn">View: MAIN Pattern</button>
+          <span class="badge" id="barCounterBadge">Bar 1 (Main)</span>
+        </div>
+        <div class="seq-grid" id="seqGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Melody Piano Roll (16 Steps • C4–C5)</h3>
+            <p class="card-subtitle">Note များကို နှိပ်ထည့်ပြီး Drum Beat + MIDI Export ထဲသို့ ပေါင်းစပ်ထည့်သွင်းနိုင်ပါသည်</p>
+          </div>
+          <div class="controls-row" style="margin:0;">
+            <button class="btn btn-sm btn-primary" id="playMelodyBtn">▶ Play Melody</button>
+            <button class="btn btn-sm btn-danger" id="clearMelodyBtn">Clear Melody</button>
+          </div>
+        </div>
+        <div class="roll-grid" id="melodyGrid"></div>
+      </div>
+    </section>
+
+    <!-- QUIZ & EAR -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title">Knowledge Check (ရှင်းလင်းချက်ပါ)</h2>
+          <div id="quizContainer" style="margin-top:12px;"></div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Ear Training — Pitch & Chord</h2>
+          <p class="card-subtitle" style="margin-bottom:12px;">အသံကို နားထောင်ပြီး Major သို့မဟုတ် Minor ခွဲခြားပါ</p>
+          <button class="btn btn-primary" id="earPlayBtn">♪ Play Mystery Chord</button>
+          <div style="display:flex; gap:10px; margin-top:12px;">
+            <button class="btn" id="earGuessMajor" style="flex:1;">Major Chord</button>
+            <button class="btn" id="earGuessMinor" style="flex:1;">Minor Chord</button>
+          </div>
+          <div class="feedback-box" id="earFeedback" style="display:none;"></div>
+          <div style="margin-top:12px; font-size:13px; color:var(--text-secondary);">
+            Score: <strong id="earScoreText" style="color:var(--text-primary);">0 / 0</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MY SPACE -->
+    <section id="tab-notes" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">ကိုယ်ပိုင်မှတ်စုများ (Personal Notes)</h3>
+          <textarea id="personalNotes" rows="8" style="width:100%; margin-top:10px;" placeholder="သီချင်းစာသားနှင့် Chord များ မှတ်သားရန်..."></textarea>
+          <button class="btn btn-primary" id="saveNotesBtn" style="margin-top:10px;">Save Notes</button>
+          <span id="saveNotesMsg" style="font-size:12px; color:var(--success); margin-left:8px;"></span>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Bookmarks</h3>
+          <ul id="bookmarksList" style="padding-left:18px; color:var(--text-secondary); font-size:13px; margin-top:10px;"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================
+       1. WEB AUDIO ENGINE
+    ========================================= */
+    const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const CHORD_INTERVALS = {
+      major: { name: 'Major', suffix: '', intervals: [0, 4, 7], formula: '1 – 3 – 5' },
+      minor: { name: 'Minor', suffix: 'm', intervals: [0, 3, 7], formula: '1 – ♭3 – 5' },
+      dim: { name: 'Diminished', suffix: 'dim', intervals: [0, 3, 6], formula: '1 – ♭3 – ♭5' },
+      aug: { name: 'Augmented', suffix: 'aug', intervals: [0, 4, 8], formula: '1 – 3 – ♯5' },
+      sus2: { name: 'Sus2', suffix: 'sus2', intervals: [0, 2, 7], formula: '1 – 2 – 5' },
+      sus4: { name: 'Sus4', suffix: 'sus4', intervals: [0, 5, 7], formula: '1 – 4 – 5' },
+      maj7: { name: 'Major 7th', suffix: 'maj7', intervals: [0, 4, 7, 11], formula: '1 – 3 – 5 – 7' },
+      min7: { name: 'Minor 7th', suffix: 'm7', intervals: [0, 3, 7, 10], formula: '1 – ♭3 – 5 – ♭7' },
+      dom7: { name: 'Dominant 7th', suffix: '7', intervals: [0, 4, 7, 10], formula: '1 – 3 – 5 – ♭7' }
+    };
+    const SCALES = {
+      major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], harmonic: [0, 2, 3, 5, 7, 8, 11],
+      pentatonic: [0, 2, 4, 7, 9], minorPentatonic: [0, 3, 5, 7, 10], blues: [0, 3, 5, 6, 7, 10]
+    };
+
+    let audioCtx = null, masterGain = null, activeVoices = new Map(), sustainOn = false;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext({ latencyHint: 'interactive' });
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = parseFloat(document.getElementById('masterVol').value || 0.65);
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-12, audioCtx.currentTime);
+        comp.ratio.setValueAtTime(4, audioCtx.currentTime);
+        masterGain.connect(comp).connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+    function noteOn(midi, wave = null, duration = null, gainAmt = 0.28) {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = wave || document.getElementById('pianoWave').value;
+      osc.frequency.setValueAtTime(midiToFreq(midi), now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainAmt, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(gainAmt * 0.6, now + 0.15);
+      osc.connect(gain).connect(masterGain); osc.start(now);
+      if (duration) {
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.stop(now + duration + 0.03);
+      } else {
+        activeVoices.set(midi, { osc, gain });
+      }
+    }
+
+    function noteOff(midi) {
+      const v = activeVoices.get(midi); if (!v) return;
+      const now = audioCtx.currentTime, rel = sustainOn ? 1.2 : 0.18;
+      v.gain.gain.cancelScheduledValues(now);
+      v.gain.gain.setValueAtTime(v.gain.gain.value, now);
+      v.gain.gain.exponentialRampToValueAtTime(0.0001, now + rel);
+      v.osc.stop(now + rel + 0.02); activeVoices.delete(midi);
+    }
+
+    function playInstrumentChord(midis, instrument, durSec) {
+      ensureAudio();
+      if (instrument === 'guitar') midis.forEach((m, i) => setTimeout(() => noteOn(m, 'sawtooth', durSec * 0.85, 0.13), i * 28));
+      else if (instrument === 'pad') midis.forEach(m => noteOn(m, 'sine', durSec * 1.15, 0.18));
+      else if (instrument === 'strings') midis.forEach(m => noteOn(m, 'sawtooth', durSec * 1.05, 0.09));
+      else if (instrument === 'bass') noteOn(midis[0] - 12, 'triangle', durSec * 0.9, 0.45);
+      else if (instrument === 'organ') midis.forEach(m => noteOn(m, 'square', durSec * 0.95, 0.1));
+      else midis.forEach(m => noteOn(m, 'triangle', durSec * 0.95, 0.22));
+    }
+
+    function playNoiseBurst(dur, filterType, freq, vol) {
+      const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const src = audioCtx.createBufferSource(); src.buffer = buf;
+      const flt = audioCtx.createBiquadFilter(); flt.type = filterType; flt.frequency.value = freq;
+      const gain = audioCtx.createGain(), now = audioCtx.currentTime;
+      gain.gain.setValueAtTime(vol, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(flt).connect(gain).connect(masterGain); src.start(now);
+    }
+
+    function playDrum(type) {
+      ensureAudio(); const now = audioCtx.currentTime;
+      if (type === 'kick') {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.frequency.setValueAtTime(155, now); osc.frequency.exponentialRampToValueAtTime(38, now + 0.12);
+        g.gain.setValueAtTime(0.95, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(g).connect(masterGain); osc.start(now); osc.stop(now + 0.26);
+      } else if (type === 'snare') {
+        playNoiseBurst(0.16, 'highpass', 950, 0.6);
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.frequency.setValueAtTime(190, now); osc.frequency.exponentialRampToValueAtTime(90, now + 0.08);
+        g.gain.setValueAtTime(0.35, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(g).connect(masterGain); osc.start(now); osc.stop(now + 0.1);
+      } else if (type === 'chh') playNoiseBurst(0.05, 'highpass', 6500, 0.28);
+      else if (type === 'ohh') playNoiseBurst(0.24, 'highpass', 5800, 0.32);
+      else if (type === 'clap') playNoiseBurst(0.13, 'bandpass', 1500, 0.55);
+      else if (type === 'tomh') {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(110, now + 0.15);
+        g.gain.setValueAtTime(0.55, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(g).connect(masterGain); osc.start(now); osc.stop(now + 0.2);
+      } else if (type === 'toml') {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(65, now + 0.18);
+        g.gain.setValueAtTime(0.6, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(g).connect(masterGain); osc.start(now); osc.stop(now + 0.23);
+      } else if (type === 'crash') playNoiseBurst(0.55, 'highpass', 4200, 0.42);
+      else if (type === 'ride') playNoiseBurst(0.32, 'highpass', 7200, 0.22);
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      const panel = document.getElementById('tab-' + id);
+      if (panel) panel.classList.add('active');
+      if (id === 'guitar') renderGuitar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.body.addEventListener('click', e => {
+      const button = e.target.closest('.nav-btn'); if (button) switchTab(button.dataset.tab);
+    });
+    document.getElementById('masterVol').oninput = e => { if (masterGain) masterGain.gain.value = parseFloat(e.target.value); };
+
+    /* =========================================
+       2. VIRTUAL PIANO
+    ========================================= */
+    let startOctave = 4, pianoHighlighted = { scale: [] };
+    function renderPiano() {
+      const container = document.getElementById('pianoKeys'); container.innerHTML = '';
+      const octaves = parseInt(document.getElementById('pianoOctaves').value, 10);
+      const startMidi = (startOctave + 1) * 12, totalKeys = octaves * 12, whiteKeys = [];
+      for (let i = 0; i < totalKeys; i++) {
+        const midi = startMidi + i, name = NOTE_NAMES[midi % 12];
+        if (!name.includes('#')) whiteKeys.push({ midi, name, oct: Math.floor(midi / 12) - 1 });
+      }
+      whiteKeys.forEach(k => {
+        const el = document.createElement('div');
+        el.className = 'key-white' + (pianoHighlighted.scale.includes(k.midi % 12) ? ' highlight-scale' : '');
+        el.innerHTML = `<span>${k.name}${k.oct}</span><span class="note-freq">${Math.round(midiToFreq(k.midi))}Hz</span>`;
+        attachKeyEvents(el, k.midi, `${k.name}${k.oct}`); container.appendChild(el);
+      });
+      let wi = 0;
+      for (let i = 0; i < totalKeys; i++) {
+        const midi = startMidi + i, name = NOTE_NAMES[midi % 12];
+        if (!name.includes('#')) wi++;
+        else {
+          const el = document.createElement('div');
+          el.className = 'key-black' + (pianoHighlighted.scale.includes(midi % 12) ? ' highlight-scale' : '');
+          el.style.left = `${(wi / whiteKeys.length) * 100}%`; el.textContent = name;
+          attachKeyEvents(el, midi, `${name}${Math.floor(midi / 12) - 1}`); container.appendChild(el);
+        }
+      }
+      document.getElementById('octLabel').textContent = `C${startOctave}`;
+    }
+    function attachKeyEvents(el, midi, label) {
+      el.addEventListener('pointerdown', e => {
+        e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('active');
+        document.getElementById('activeNoteDisplay').textContent = `Note: ${label} (${midiToFreq(midi).toFixed(1)} Hz)`;
+        noteOn(midi);
+      });
+      const rel = () => { el.classList.remove('active'); noteOff(midi); };
+      el.addEventListener('pointerup', rel); el.addEventListener('pointercancel', rel);
+    }
+    document.getElementById('octDown').onclick = () => { if (startOctave > 2) { startOctave--; renderPiano(); } };
+    document.getElementById('octUp').onclick = () => { if (startOctave < 5) { startOctave++; renderPiano(); } };
+    document.getElementById('pianoOctaves').onchange = renderPiano;
+    document.getElementById('sustainBtn').onclick = e => {
+      sustainOn = !sustainOn; e.target.textContent = `Sustain: ${sustainOn ? 'ON' : 'OFF'}`;
+      e.target.classList.toggle('btn-primary', sustainOn);
+    };
+
+    /* =========================================
+       3. INTERACTIVE GUITAR FRETBOARD
+    ========================================= */
+    const TUNINGS = {
+      standard: [64, 59, 55, 50, 45, 40],
+      dropd:    [64, 59, 55, 50, 45, 38],
+      openg:    [62, 59, 55, 50, 43, 38]
+    };
+
+    function renderGuitar() {
+      const board = document.getElementById('guitarFretboard'); board.innerHTML = '';
+      const tuningKey = document.getElementById('guitarTuning').value;
+      const strings = TUNINGS[tuningKey];
+      const mode = document.getElementById('guitarHighlightMode').value;
+
+      const root = parseInt(document.getElementById('chordRoot').value, 10);
+      const chordType = document.getElementById('chordType').value;
+      const chordNotes = CHORD_INTERVALS[chordType].intervals.map(iv => (root + iv) % 12);
+
+      const sRoot = parseInt(document.getElementById('scaleRoot').value, 10);
+      const sType = document.getElementById('scaleType').value;
+      const scaleNotes = SCALES[sType].map(iv => (sRoot + iv) % 12);
+
+      const markerRow = document.createElement('div'); markerRow.className = 'fret-markers';
+      markerRow.innerHTML = '<div>Open</div>' + Array.from({ length: 15 }, (_, f) => `<div>${[3,5,7,9,12,15].includes(f+1) ? '• '+(f+1) : (f+1)}</div>`).join('');
+      board.appendChild(markerRow);
+
+      strings.forEach((openMidi, si) => {
+        const row = document.createElement('div'); row.className = 'fret-row';
+        const openName = NOTE_NAMES[openMidi % 12];
+        row.innerHTML = `<div class="string-label">${openName}${Math.floor(openMidi/12)-1}</div>`;
+        for (let f = 0; f <= 15; f++) {
+          const midi = openMidi + f, pc = midi % 12, name = NOTE_NAMES[pc];
+          const cell = document.createElement('div');
+          cell.className = 'fret-cell' + (f === 0 ? ' nut' : '');
+          if (mode === 'chord') {
+            if (pc === root) cell.classList.add('root-note');
+            else if (chordNotes.includes(pc)) cell.classList.add('in-chord');
+          } else if (mode === 'scale') {
+            if (pc === sRoot) cell.classList.add('root-note');
+            else if (scaleNotes.includes(pc)) cell.classList.add('in-scale');
+          }
+          cell.innerHTML = `<div class="fret-dot">${name}</div>`;
+          cell.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            cell.classList.add('active');
+            document.getElementById('guitarNoteDisplay').textContent = `String ${si+1} • Fret ${f} • ${name}${Math.floor(midi/12)-1}`;
+            noteOn(midi, 'sawtooth', 0.75, 0.2);
+            setTimeout(() => cell.classList.remove('active'), 220);
+          });
+          row.appendChild(cell);
+        }
+        board.appendChild(row);
+      });
+    }
+
+    document.getElementById('guitarTuning').onchange = renderGuitar;
+    document.getElementById('guitarHighlightMode').onchange = renderGuitar;
+    document.getElementById('strumChordBtn').onclick = () => {
+      const root = parseInt(document.getElementById('chordRoot').value, 10);
+      const type = document.getElementById('chordType').value;
+      const midis = CHORD_INTERVALS[type].intervals.map(iv => 48 + root + iv);
+      midis.forEach((m, i) => setTimeout(() => noteOn(m, 'sawtooth', 1.1, 0.16), i * 45));
+    };
+
+    /* =========================================
+       4. CHORD & SCALE EXPLORER + EDIT BUILDER
+    ========================================= */
+    const chordRootSel = document.getElementById('chordRoot');
+    const scaleRootSel = document.getElementById('scaleRoot');
+    const editRootSel = document.getElementById('editRoot');
+    NOTE_NAMES.forEach((n, i) => {
+      chordRootSel.innerHTML += `<option value="${i}">${n}</option>`;
+      scaleRootSel.innerHTML += `<option value="${i}">${n}</option>`;
+      editRootSel.innerHTML += `<option value="${i}">${n}</option>`;
+    });
+
+    function buildMidis(root, type, inv) {
+      const midis = CHORD_INTERVALS[type].intervals.map(iv => 60 + root + iv);
+      for (let i = 0; i < inv && i < midis.length - 1; i++) midis[i] += 12;
+      return midis.sort((a, b) => a - b);
+    }
+    function chordLabel(root, type) { return NOTE_NAMES[root] + CHORD_INTERVALS[type].suffix; }
+
+    function updateChordInfo() {
+      const r = parseInt(chordRootSel.value, 10), t = document.getElementById('chordType').value, inv = parseInt(document.getElementById('chordInversion').value, 10);
+      const midis = buildMidis(r, t, inv);
+      document.getElementById('chordNameDisplay').textContent = `${NOTE_NAMES[r]} ${CHORD_INTERVALS[t].name}`;
+      document.getElementById('chordNotesDisplay').textContent = `Notes: ${midis.map(m => NOTE_NAMES[m % 12]).join(' – ')} | Formula: ${CHORD_INTERVALS[t].formula}`;
+      renderGuitar();
+    }
+    chordRootSel.onchange = document.getElementById('chordType').onchange = document.getElementById('chordInversion').onchange = updateChordInfo;
+
+    document.getElementById('playChordBtn').onclick = () => {
+      playInstrumentChord(buildMidis(parseInt(chordRootSel.value, 10), document.getElementById('chordType').value, parseInt(document.getElementById('chordInversion').value, 10)), document.getElementById('progInstrument').value, 1.1);
+    };
+    document.getElementById('playArpBtn').onclick = () => {
+      buildMidis(parseInt(chordRootSel.value, 10), document.getElementById('chordType').value, parseInt(document.getElementById('chordInversion').value, 10))
+        .forEach((m, i) => setTimeout(() => noteOn(m, 'triangle', 0.6), i * 180));
+    };
+
+    function updateScaleInfo() {
+      const r = parseInt(scaleRootSel.value, 10), t = document.getElementById('scaleType').value;
+      document.getElementById('scaleNotesDisplay').textContent = `Notes: ${SCALES[t].map(iv => NOTE_NAMES[(r + iv) % 12]).join(' – ')}`;
+      renderGuitar();
+    }
+    scaleRootSel.onchange = document.getElementById('scaleType').onchange = updateScaleInfo;
+    document.getElementById('playScaleBtn').onclick = () => {
+      const r = parseInt(scaleRootSel.value, 10), t = document.getElementById('scaleType').value;
+      [...SCALES[t], 12].forEach((iv, i) => setTimeout(() => noteOn(60 + r + iv, 'triangle', 0.35), i * 230));
+    };
+    document.getElementById('highlightScaleBtn').onclick = () => {
+      const r = parseInt(scaleRootSel.value, 10), t = document.getElementById('scaleType').value;
+      pianoHighlighted.scale = SCALES[t].map(iv => (r + iv) % 12); renderPiano(); switchTab('piano');
+    };
+
+    let chordEditMode = false, editingIndex = -1, progTimer = null;
+    let progression = [
+      { root: 9, type: 'minor', inv: 0, beats: 4 },
+      { root: 5, type: 'major', inv: 0, beats: 4 },
+      { root: 0, type: 'major', inv: 0, beats: 4 },
+      { root: 7, type: 'major', inv: 0, beats: 4 }
+    ];
+    const PROG_PRESETS = {
+      pop: [{ root: 9, type: 'minor', inv: 0, beats: 4 }, { root: 5, type: 'major', inv: 0, beats: 4 }, { root: 0, type: 'major', inv: 0, beats: 4 }, { root: 7, type: 'major', inv: 0, beats: 4 }],
+      ballad: [{ root: 0, type: 'major', inv: 0, beats: 4 }, { root: 7, type: 'major', inv: 0, beats: 4 }, { root: 9, type: 'minor', inv: 0, beats: 4 }, { root: 5, type: 'major', inv: 0, beats: 4 }],
+      sad: [{ root: 4, type: 'minor', inv: 0, beats: 4 }, { root: 0, type: 'major', inv: 0, beats: 4 }, { root: 7, type: 'major', inv: 0, beats: 4 }, { root: 2, type: 'major', inv: 0, beats: 4 }],
+      myanmar: [{ root: 9, type: 'major', inv: 0, beats: 4 }, { root: 4, type: 'major', inv: 0, beats: 4 }, { root: 2, type: 'major', inv: 0, beats: 4 }, { root: 11, type: 'minor', inv: 0, beats: 4 }, { root: 4, type: 'dom7', inv: 0, beats: 4 }],
+      jazz: [{ root: 2, type: 'min7', inv: 0, beats: 4 }, { root: 7, type: 'dom7', inv: 0, beats: 4 }, { root: 0, type: 'maj7', inv: 0, beats: 8 }]
+    };
+
+    function renderProgression() {
+      const bar = document.getElementById('progressionBar'); bar.innerHTML = '';
+      progression.forEach((ch, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'chord-chip' + (idx === editingIndex && chordEditMode ? ' editing' : '');
+        chip.id = `prog-chip-${idx}`;
+        chip.innerHTML = `<div><div>${chordLabel(ch.root, ch.type)}</div><div class="chip-meta">${ch.beats} beats • inv ${ch.inv}</div></div>`;
+        chip.onclick = () => {
+          if (chordEditMode) {
+            editingIndex = idx; document.getElementById('editSlotNum').textContent = idx + 1;
+            editRootSel.value = ch.root; document.getElementById('editType').value = ch.type;
+            document.getElementById('editInv').value = ch.inv; document.getElementById('editBeats').value = ch.beats;
+            document.getElementById('chordEditPanel').classList.add('show'); renderProgression();
+          } else playInstrumentChord(buildMidis(ch.root, ch.type, ch.inv), document.getElementById('progInstrument').value, 0.9);
+        };
+        bar.appendChild(chip);
+      });
+    }
+    function closeChordEdit() { editingIndex = -1; document.getElementById('chordEditPanel').classList.remove('show'); renderProgression(); }
+    document.getElementById('chordEditModeBtn').onclick = e => { chordEditMode = !chordEditMode; e.target.textContent = `✎ Edit Mode: ${chordEditMode ? 'ON' : 'OFF'}`; if (!chordEditMode) closeChordEdit(); };
+    document.getElementById('saveChordEditBtn').onclick = () => {
+      if (editingIndex < 0) return;
+      progression[editingIndex] = { root: parseInt(editRootSel.value, 10), type: document.getElementById('editType').value, inv: parseInt(document.getElementById('editInv').value, 10), beats: Math.max(1, parseInt(document.getElementById('editBeats').value, 10) || 4) };
+      renderProgression();
+    };
+    document.getElementById('deleteChordEditBtn').onclick = () => { if (editingIndex >= 0) { progression.splice(editingIndex, 1); closeChordEdit(); } };
+    document.getElementById('moveChordLeftBtn').onclick = () => { if (editingIndex > 0) { [progression[editingIndex - 1], progression[editingIndex]] = [progression[editingIndex], progression[editingIndex - 1]]; editingIndex--; renderProgression(); } };
+    document.getElementById('moveChordRightBtn').onclick = () => { if (editingIndex >= 0 && editingIndex < progression.length - 1) { [progression[editingIndex + 1], progression[editingIndex]] = [progression[editingIndex], progression[editingIndex + 1]]; editingIndex++; renderProgression(); } };
+    document.getElementById('addToProgBtn').onclick = () => { progression.push({ root: parseInt(chordRootSel.value, 10), type: document.getElementById('chordType').value, inv: parseInt(document.getElementById('chordInversion').value, 10), beats: 4 }); renderProgression(); };
+    document.getElementById('loadProgPresetBtn').onclick = () => { progression = JSON.parse(JSON.stringify(PROG_PRESETS[document.getElementById('progPreset').value])); closeChordEdit(); };
+    document.getElementById('clearProgBtn').onclick = () => { progression = []; closeChordEdit(); };
+    document.getElementById('playProgBtn').onclick = e => {
+      if (progTimer) { clearTimeout(progTimer); progTimer = null; e.target.textContent = '▶ Play Loop'; document.querySelectorAll('.chord-chip').forEach(c => c.classList.remove('playing')); return; }
+      if (!progression.length) return;
+      let idx = 0;
+      const playNext = () => {
+        const ch = progression[idx], bpm = Math.max(50, Math.min(200, parseInt(document.getElementById('progBpm').value, 10) || 120));
+        const durSec = (60 / bpm) * ch.beats;
+        document.querySelectorAll('.chord-chip').forEach(c => c.classList.remove('playing'));
+        const chip = document.getElementById(`prog-chip-${idx}`); if (chip) chip.classList.add('playing');
+        playInstrumentChord(buildMidis(ch.root, ch.type, ch.inv), document.getElementById('progInstrument').value, durSec);
+        idx = (idx + 1) % progression.length; progTimer = setTimeout(playNext, durSec * 1000);
+      };
+      e.target.textContent = '■ Stop Loop'; playNext();
+    };
+
+    /* =========================================
+       5. METRONOME
+    ========================================= */
+    let metroTimer = null, metroBeat = 0, tapTimes = [], metroEditMode = false, beatPattern = [2, 1, 1, 1];
+    function syncBeatPattern() { beatPattern = Array.from({ length: parseInt(document.getElementById('timeSig').value, 10) }, (_, i) => i === 0 ? 2 : 1); renderBeatDots(); }
+    function renderBeatDots() {
+      const dots = document.getElementById('beatDots'); dots.innerHTML = '';
+      beatPattern.forEach((lvl, i) => {
+        const d = document.createElement('div'); d.className = `beat-dot level-${lvl}`; d.id = `beat-dot-${i}`; d.textContent = lvl === 0 ? '×' : (i + 1);
+        d.onclick = () => { if (metroEditMode) { beatPattern[i] = lvl === 2 ? 1 : lvl === 1 ? 0 : 2; renderBeatDots(); } };
+        dots.appendChild(d);
+      });
+    }
+    function playClick(lvl, isSub) {
+      ensureAudio(); const sound = document.getElementById('metroSound').value, now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = sound === 'wood' ? 'triangle' : sound === 'tick' ? 'square' : 'sine';
+      osc.frequency.value = lvl === 2 ? 1200 : isSub ? 600 : 880;
+      g.gain.setValueAtTime(isSub ? 0.14 : (lvl === 2 ? 0.48 : 0.3), now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.connect(g).connect(masterGain); osc.start(now); osc.stop(now + 0.06);
+    }
+    function setBpm(val) { const bpm = Math.max(30, Math.min(240, parseInt(val, 10) || 120)); document.getElementById('bpmSlider').value = bpm; document.getElementById('bpmInput').value = bpm; document.getElementById('bpmValue').textContent = bpm; }
+    document.getElementById('bpmSlider').oninput = e => setBpm(e.target.value);
+    document.getElementById('bpmInput').onchange = e => setBpm(e.target.value);
+    document.getElementById('timeSig').onchange = syncBeatPattern; document.getElementById('metroResetBtn').onclick = syncBeatPattern;
+    document.getElementById('metroEditBtn').onclick = e => { metroEditMode = !metroEditMode; e.target.textContent = `✎ Edit Mode: ${metroEditMode ? 'ON' : 'OFF'}`; document.getElementById('metroEditHint').style.display = metroEditMode ? 'block' : 'none'; };
+    document.getElementById('metroToggleBtn').onclick = e => {
+      if (metroTimer) { clearTimeout(metroTimer); metroTimer = null; e.target.textContent = '▶ Start'; return; }
+      const tick = () => {
+        const bpm = parseInt(document.getElementById('bpmSlider').value, 10), sig = beatPattern.length, sub = parseInt(document.getElementById('subdivision').value, 10);
+        const bi = Math.floor(metroBeat / sub) % sig;
+        if (metroBeat % sub === 0) {
+          document.querySelectorAll('.beat-dot').forEach(d => d.classList.remove('active'));
+          const act = document.getElementById(`beat-dot-${bi}`); if (act) act.classList.add('active');
+          if (beatPattern[bi] > 0) playClick(beatPattern[bi], false);
+        } else playClick(1, true);
+        metroBeat = (metroBeat + 1) % (sig * sub); metroTimer = setTimeout(tick, (60000 / bpm) / sub);
+      };
+      metroBeat = 0; tick(); e.target.textContent = '■ Stop';
+    };
+    document.getElementById('tapTempoBtn').onclick = () => {
+      const now = performance.now(); if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > 2000) tapTimes = [];
+      tapTimes.push(now); if (tapTimes.length > 4) tapTimes.shift();
+      if (tapTimes.length >= 2) setBpm(Math.round(60000 / ((tapTimes[tapTimes.length - 1] - tapTimes[0]) / (tapTimes.length - 1))));
+      playClick(1, false);
+    };
+
+    /* =========================================
+       6. FULL DRUM SEQUENCER + MELODY ROLL + MIDI EXPORT
+    ========================================= */
+    const DRUM_LIST = [
+      { id: 'kick', name: 'Kick', midi: 36 }, { id: 'snare', name: 'Snare', midi: 38 },
+      { id: 'chh', name: 'Closed HH', midi: 42 }, { id: 'ohh', name: 'Open HH', midi: 46 },
+      { id: 'clap', name: 'Clap', midi: 39 }, { id: 'tomh', name: 'High Tom', midi: 50 },
+      { id: 'toml', name: 'Low Tom', midi: 45 }, { id: 'crash', name: 'Crash', midi: 49 },
+      { id: 'ride', name: 'Ride', midi: 51 }
+    ];
+    function emptyKit() { const k = {}; DRUM_LIST.forEach(d => k[d.id] = Array(16).fill(0)); return k; }
+
+    const DRUM_PRESETS = {
+      poprock: { bpm: 124, main: { kick:[1,0,0,0,1,0,1,0,1,0,0,0,1,0,0,0], snare:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0], chh:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,0,0], ohh:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0], clap:Array(16).fill(0), tomh:Array(16).fill(0), toml:Array(16).fill(0), crash:[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], ride:Array(16).fill(0) }, fill: { kick:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,1,0], snare:[0,0,0,0,1,0,1,0,1,1,0,0,0,0,0,0], chh:[1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0], ohh:Array(16).fill(0), clap:Array(16).fill(0), tomh:[0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0], toml:[0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1], crash:Array(16).fill(0), ride:Array(16).fill(0) } },
+      dance: { bpm: 122, main: { kick:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0], snare:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0], chh:[0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0], ohh:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], clap:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0], tomh:Array(16).fill(0), toml:Array(16).fill(0), crash:Array(16).fill(0), ride:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0] }, fill: { kick:[1,0,0,0,1,0,0,0,1,0,1,0,1,1,1,1], snare:[0,0,0,0,1,0,0,0,1,1,1,1,1,1,1,1], chh:Array(16).fill(0), ohh:Array(16).fill(0), clap:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,1,0], tomh:Array(16).fill(0), toml:Array(16).fill(0), crash:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], ride:Array(16).fill(0) } },
+      hiphop: { bpm: 92, main: { kick:[1,0,0,1,0,0,0,0,1,0,1,0,0,0,0,0], snare:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0], chh:[1,0,1,0,1,0,1,1,1,0,1,0,1,0,1,0], ohh:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], clap:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0], tomh:Array(16).fill(0), toml:Array(16).fill(0), crash:Array(16).fill(0), ride:Array(16).fill(0) }, fill: { kick:[1,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0], snare:[0,0,0,0,1,0,0,1,0,0,1,0,1,1,0,1], chh:[1,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0], ohh:Array(16).fill(0), clap:[0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0], tomh:[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0], toml:[0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0], crash:Array(16).fill(0), ride:Array(16).fill(0) } },
+      ballad: { bpm: 76, main: { kick:[1,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0], snare:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0], chh:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0], ohh:Array(16).fill(0), clap:Array(16).fill(0), tomh:Array(16).fill(0), toml:Array(16).fill(0), crash:Array(16).fill(0), ride:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0] }, fill: { kick:[1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0], snare:[0,0,0,0,1,0,0,0,0,0,1,0,1,0,0,0], chh:[1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0], ohh:Array(16).fill(0), clap:Array(16).fill(0), tomh:[0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0], toml:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1], crash:Array(16).fill(0), ride:Array(16).fill(0) } },
+      bossa: { bpm: 110, main: { kick:[1,0,0,1,1,0,0,1,1,0,0,1,1,0,0,1], snare:Array(16).fill(0), chh:Array(16).fill(1), ohh:Array(16).fill(0), clap:[1,0,0,1,0,0,1,0,0,0,1,0,0,1,0,0], tomh:Array(16).fill(0), toml:Array(16).fill(0), crash:Array(16).fill(0), ride:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0] }, fill: { kick:[1,0,0,1,1,0,0,0,1,0,0,0,1,0,0,0], snare:[0,0,0,0,0,0,0,0,0,0,1,0,1,0,1,0], chh:[1,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0], ohh:Array(16).fill(0), clap:Array(16).fill(0), tomh:[0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0], toml:[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1], crash:Array(16).fill(0), ride:Array(16).fill(0) } },
+      edm: { bpm: 128, main: { kick:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0], snare:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0], chh:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0], ohh:[0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0], clap:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,1], tomh:Array(16).fill(0), toml:Array(16).fill(0), crash:[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], ride:Array(16).fill(0) }, fill: { kick:[1,0,1,0,1,0,1,0,1,1,1,1,1,1,1,1], snare:[0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1], chh:Array(16).fill(0), ohh:Array(16).fill(0), clap:[1,0,1,0,1,0,1,0,1,0,1,0,1,1,1,1], tomh:Array(16).fill(0), toml:Array(16).fill(0), crash:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], ride:Array(16).fill(0) } }
+    };
+
+    let mainPattern = JSON.parse(JSON.stringify(DRUM_PRESETS.poprock.main));
+    let fillPattern = JSON.parse(JSON.stringify(DRUM_PRESETS.poprock.fill));
+    let viewingFill = false, seqTimer = null, seqStep = 0, barCount = 1;
+
+    function renderSequencer() {
+      const grid = document.getElementById('seqGrid'); grid.innerHTML = '';
+      const pat = viewingFill ? fillPattern : mainPattern;
+      const hdr = document.createElement('div'); hdr.className = 'seq-header-row';
+      hdr.innerHTML = `<div class="seq-label">${viewingFill ? 'FILL STEP' : 'MAIN STEP'}</div>` + Array.from({ length: 16 }, (_, i) => `<div class="seq-header-num">${i + 1}</div>`).join('');
+      grid.appendChild(hdr);
+      DRUM_LIST.forEach(d => {
+        const row = document.createElement('div'); row.className = 'seq-row';
+        row.innerHTML = `<div class="seq-label"><span>${d.name}</span><button class="btn btn-sm" style="padding:2px 6px;font-size:10px;" onclick="playDrum('${d.id}')">♪</button></div>`;
+        for (let i = 0; i < 16; i++) {
+          const btn = document.createElement('div');
+          btn.className = 'seq-step' + (pat[d.id][i] ? (viewingFill ? ' fill-on' : ' on') : '');
+          btn.dataset.step = i;
+          btn.onclick = () => { pat[d.id][i] = pat[d.id][i] ? 0 : 1; btn.classList.toggle(viewingFill ? 'fill-on' : 'on'); if (pat[d.id][i]) playDrum(d.id); };
+          row.appendChild(btn);
+        }
+        grid.appendChild(row);
+      });
+    }
+
+    document.getElementById('toggleFillViewBtn').onclick = e => { viewingFill = !viewingFill; e.target.textContent = `View: ${viewingFill ? 'FILL Pattern' : 'MAIN Pattern'}`; renderSequencer(); };
+    document.getElementById('loadDrumPresetBtn').onclick = () => { const p = DRUM_PRESETS[document.getElementById('drumPresetSelect').value]; mainPattern = JSON.parse(JSON.stringify(p.main)); fillPattern = JSON.parse(JSON.stringify(p.fill)); document.getElementById('studioBpm').value = p.bpm; renderSequencer(); };
+    document.getElementById('seqClearBtn').onclick = () => { if (viewingFill) fillPattern = emptyKit(); else mainPattern = emptyKit(); renderSequencer(); };
+    document.getElementById('seqPlayBtn').onclick = e => {
+      if (seqTimer) { clearInterval(seqTimer); seqTimer = null; e.target.textContent = '▶ Play Beat'; document.querySelectorAll('.seq-step').forEach(s => s.classList.remove('current')); return; }
+      seqStep = 0; barCount = 1;
+      const bpm = Math.max(60, Math.min(200, parseInt(document.getElementById('studioBpm').value, 10) || 124));
+      seqTimer = setInterval(() => {
+        const mode = document.getElementById('fillModeSelect').value;
+        const isFill = mode === 'fillOnly' || (mode === 'every2' && barCount % 2 === 0) || (mode === 'every4' && barCount % 4 === 0);
+        const activePat = isFill ? fillPattern : mainPattern;
+        document.getElementById('barCounterBadge').textContent = `Bar ${barCount} (${isFill ? 'FILL' : 'Main'})`;
+        document.querySelectorAll('.seq-step').forEach(s => s.classList.remove('current'));
+        document.querySelectorAll(`.seq-step[data-step="${seqStep}"]`).forEach(s => s.classList.add('current'));
+        DRUM_LIST.forEach(d => { if (activePat[d.id][seqStep]) playDrum(d.id); });
+        seqStep++; if (seqStep >= 16) { seqStep = 0; barCount++; }
+      }, (60000 / bpm) / 4);
+      e.target.textContent = '■ Stop Beat';
+    };
+
+    const ROLL_NOTES = [72, 71, 69, 67, 65, 64, 62, 60];
+    let melodyPattern = {}; ROLL_NOTES.forEach(n => melodyPattern[n] = Array(16).fill(0));
+    melodyPattern[60][0] = 1; melodyPattern[64][4] = 1; melodyPattern[67][8] = 1; melodyPattern[72][12] = 1;
+    let melTimer = null, melStep = 0;
+
+    function renderMelodyRoll() {
+      const grid = document.getElementById('melodyGrid'); grid.innerHTML = '';
+      ROLL_NOTES.forEach(midi => {
+        const row = document.createElement('div'); row.className = 'roll-row';
+        row.innerHTML = `<div class="roll-label">${NOTE_NAMES[midi%12]}${Math.floor(midi/12)-1}</div>`;
+        for (let i = 0; i < 16; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'roll-cell' + (melodyPattern[midi][i] ? ' on' : '');
+          cell.dataset.mstep = i;
+          cell.onclick = () => { melodyPattern[midi][i] = melodyPattern[midi][i] ? 0 : 1; cell.classList.toggle('on'); if (melodyPattern[midi][i]) noteOn(midi, 'triangle', 0.35, 0.25); };
+          row.appendChild(cell);
+        }
+        grid.appendChild(row);
+      });
+    }
+    document.getElementById('clearMelodyBtn').onclick = () => { ROLL_NOTES.forEach(n => melodyPattern[n].fill(0)); renderMelodyRoll(); };
+    document.getElementById('playMelodyBtn').onclick = e => {
+      if (melTimer) { clearInterval(melTimer); melTimer = null; e.target.textContent = '▶ Play Melody'; document.querySelectorAll('.roll-cell').forEach(c => c.classList.remove('current')); return; }
+      melStep = 0; const bpm = Math.max(60, Math.min(200, parseInt(document.getElementById('studioBpm').value, 10) || 124));
+      melTimer = setInterval(() => {
+        document.querySelectorAll('.roll-cell').forEach(c => c.classList.remove('current'));
+        document.querySelectorAll(`.roll-cell[data-mstep="${melStep}"]`).forEach(c => c.classList.add('current'));
+        ROLL_NOTES.forEach(m => { if (melodyPattern[m][melStep]) noteOn(m, 'triangle', 0.35, 0.25); });
+        melStep = (melStep + 1) % 16;
+      }, (60000 / bpm) / 4);
+      e.target.textContent = '■ Stop Melody';
+    };
+
+    function writeVarLen(val) {
+      const bytes = [val & 0x7f];
+      while ((val >>= 7) > 0) bytes.unshift((val & 0x7f) | 0x80);
+      return bytes;
+    }
+    function strBytes(s) { return [...s].map(c => c.charCodeAt(0)); }
+
+    function exportMidi() {
+      const bpm = Math.max(40, Math.min(240, parseInt(document.getElementById('studioBpm').value, 10) || 124));
+      const mpqn = Math.round(60000000 / bpm);
+      const ticksPerStep = 120;
+
+      const t0 = [];
+      t0.push(0x00, 0xff, 0x51, 0x03, (mpqn >> 16) & 0xff, (mpqn >> 8) & 0xff, mpqn & 0xff);
+      const events = [];
+      for (let s = 0; s < 16; s++) {
+        ROLL_NOTES.forEach(m => {
+          if (melodyPattern[m][s]) {
+            events.push({ tick: s * ticksPerStep, data: [0x90, m, 90] });
+            events.push({ tick: (s + 1) * ticksPerStep - 10, data: [0x80, m, 0] });
+          }
+        });
+      }
+      let cTick = 0;
+      progression.forEach(ch => {
+        const dur = ch.beats * 480;
+        buildMidis(ch.root, ch.type, ch.inv).forEach(m => {
+          events.push({ tick: cTick, data: [0x91, m, 75] });
+          events.push({ tick: cTick + dur - 10, data: [0x81, m, 0] });
+        });
+        cTick += dur;
+      });
+      events.sort((a, b) => a.tick - b.tick);
+      let lastTick = 0;
+      events.forEach(ev => {
+        t0.push(...writeVarLen(Math.max(0, ev.tick - lastTick)), ...ev.data);
+        lastTick = ev.tick;
+      });
+      t0.push(0x00, 0xff, 0x2f, 0x00);
+
+      const t1 = [];
+      const dEvents = [];
+      for (let bar = 0; bar < 4; bar++) {
+        const pat = bar === 3 ? fillPattern : mainPattern;
+        for (let s = 0; s < 16; s++) {
+          const tick = (bar * 16 + s) * ticksPerStep;
+          DRUM_LIST.forEach(d => {
+            if (pat[d.id][s]) {
+              dEvents.push({ tick, data: [0x99, d.midi, 100] });
+              dEvents.push({ tick: tick + 40, data: [0x89, d.midi, 0] });
+            }
+          });
+        }
+      }
+      dEvents.sort((a, b) => a.tick - b.tick);
+      let dLast = 0;
+      dEvents.forEach(ev => {
+        t1.push(...writeVarLen(Math.max(0, ev.tick - dLast)), ...ev.data);
+        dLast = ev.tick;
+      });
+      t1.push(0x00, 0xff, 0x2f, 0x00);
+
+      const makeTrack = bytes => [...strBytes('MTrk'), (bytes.length >>> 24) & 255, (bytes.length >>> 16) & 255, (bytes.length >>> 8) & 255, bytes.length & 255, ...bytes];
+      const header = [...strBytes('MThd'), 0, 0, 0, 6, 0, 1, 0, 2, 0x01, 0xe0];
+      const midiBytes = new Uint8Array([...header, ...makeTrack(t0), ...makeTrack(t1)]);
+      const blob = new Blob([midiBytes], { type: 'audio/midi' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `mla-song-${bpm}bpm.mid`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    document.getElementById('exportMidiBtn').onclick = exportMidi;
+
+    document.getElementById('exportJsonBtn').onclick = () => {
+      const proj = { bpm: document.getElementById('studioBpm').value, progression, mainPattern, fillPattern, melodyPattern };
+      const blob = new Blob([JSON.stringify(proj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'mla-project.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    /* =========================================
+       7. LESSONS, QUIZ, EAR & STORAGE
+    ========================================= */
+    const LESSONS = [
+      { id: 'l1', level: 'Level 1', title: 'Sound, Pitch & Notes 12 ခု', desc: 'A4 = 440Hz၊ Semitone နှင့် Tone။', action: () => switchTab('piano') },
+      { id: 'l2', level: 'Level 2', title: 'Scales & Keys', desc: 'Major/Minor/Pentatonic/Blues scales။', action: () => switchTab('chords') },
+      { id: 'l3', level: 'Level 3', title: 'Chords & Edit Mode', desc: 'Inversions နှင့် Multi-Instrument Progression။', action: () => switchTab('chords') },
+      { id: 'l4', level: 'Level 4', title: 'Guitar Fretboard', desc: 'Tunings နှင့် Chord/Scale Highlighting။', action: () => switchTab('guitar') },
+      { id: 'l5', level: 'Level 5', title: 'Metronome & Rhythm', desc: 'Accent Edit Mode နှင့် Tap Tempo။', action: () => switchTab('metronome') },
+      { id: 'l6', level: 'Level 6', title: 'Full Drum Kit & Fills', desc: '9-Piece Drum Kit နှင့် Auto-Fill။', action: () => switchTab('studio') },
+      { id: 'l7', level: 'Level 7', title: 'Melody Roll & MIDI Export', desc: 'FL Studio Mobile တွင် ပြန်ဖွင့်နိုင်သော .mid ထုတ်ခြင်း။', action: () => switchTab('studio') }
+    ];
+    let completedLessons = JSON.parse(localStorage.getItem('mla_completed') || '[]');
+    let bookmarks = JSON.parse(localStorage.getItem('mla_bookmarks') || '[]');
+
+    function renderLessons() {
+      const c = document.getElementById('lessonsContainer'); c.innerHTML = '';
+      LESSONS.forEach(l => {
+        const done = completedLessons.includes(l.id), bm = bookmarks.includes(l.title);
+        const div = document.createElement('div'); div.className = 'lesson-item';
+        div.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><span class="badge">${l.level}</span><button class="btn btn-sm" onclick="toggleBookmark('${l.title}')">${bm ? '★ Saved' : '☆ Bookmark'}</button></div><h4>${l.title}</h4><p>${l.desc}</p><div style="display:flex;gap:8px;margin-top:4px;"><button class="btn btn-sm btn-primary" onclick="LESSONS.find(x=>x.id==='${l.id}').action()">စမ်းသပ်ရန်</button><button class="btn btn-sm" onclick="toggleLessonDone('${l.id}')">${done ? '✓ Completed' : 'Mark Complete'}</button></div>`;
+        c.appendChild(div);
+      });
+      updateStats();
+    }
+    window.toggleLessonDone = id => { completedLessons = completedLessons.includes(id) ? completedLessons.filter(x => x !== id) : [...completedLessons, id]; localStorage.setItem('mla_completed', JSON.stringify(completedLessons)); renderLessons(); };
+    window.toggleBookmark = t => { bookmarks = bookmarks.includes(t) ? bookmarks.filter(x => x !== t) : [...bookmarks, t]; localStorage.setItem('mla_bookmarks', JSON.stringify(bookmarks)); renderLessons(); };
+
+    const QUIZ = [
+      { q: 'D Major Chord ၏ မှန်ကန်သော Note Spelling မှာ အဘယ်နည်း?', opts: ['D – F♯ – A', 'D – G♭ – A', 'D – F – A'], ans: 0, exp: 'D မှ Major Third သည် F♯ ဖြစ်ရပါမည်။' },
+      { q: 'General MIDI Standard တွင် Drum Track မှာ မည်သည့် Channel ဖြစ်သနည်း?', opts: ['Channel 10 (0x99)', 'Channel 1 (0x90)', 'Channel 5 (0x94)'], ans: 0, exp: 'General MIDI Drum Kit သည် Channel 10 တွင် ရှိပါသည်။' }
+    ];
+    function renderQuiz() {
+      const c = document.getElementById('quizContainer'); c.innerHTML = '';
+      QUIZ.forEach((q, i) => {
+        const div = document.createElement('div'); div.style.marginBottom = '14px';
+        div.innerHTML = `<div style="font-size:14px;font-weight:600;margin-bottom:8px;">${i + 1}. ${q.q}</div>`;
+        const fb = document.createElement('div'); fb.className = 'feedback-box'; fb.style.display = 'none';
+        q.opts.forEach((o, oi) => {
+          const btn = document.createElement('button'); btn.className = 'quiz-option'; btn.textContent = o;
+          btn.onclick = () => { div.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('correct', 'wrong')); btn.classList.add(oi === q.ans ? 'correct' : 'wrong'); fb.style.display = 'block'; fb.textContent = (oi === q.ans ? 'မှန်ကန်ပါသည်။ ' : 'မှားယွင်းပါသည်။ ') + q.exp; };
+          div.appendChild(btn);
+        });
+        div.appendChild(fb); c.appendChild(div);
+      });
+    }
+
+    let mysteryType = 'major', earScore = 0, earTotal = 0;
+    document.getElementById('earPlayBtn').onclick = () => { const r = 55 + Math.floor(Math.random() * 12); mysteryType = Math.random() > 0.5 ? 'major' : 'minor'; (mysteryType === 'major' ? [0, 4, 7] : [0, 3, 7]).forEach(iv => noteOn(r + iv, 'triangle', 1.0)); document.getElementById('earFeedback').style.display = 'none'; };
+    function guessEar(g) { earTotal++; if (g === mysteryType) earScore++; const fb = document.getElementById('earFeedback'); fb.style.display = 'block'; fb.textContent = `${g === mysteryType ? 'မှန်ကန်ပါသည်။' : 'မှားယွင်းပါသည်။'} ${mysteryType.toUpperCase()} Chord ဖြစ်သည်။`; document.getElementById('earScoreText').textContent = `${earScore} / ${earTotal}`; updateStats(); }
+    document.getElementById('earGuessMajor').onclick = () => guessEar('major');
+    document.getElementById('earGuessMinor').onclick = () => guessEar('minor');
+
+    const notesEl = document.getElementById('personalNotes'); notesEl.value = localStorage.getItem('mla_notes') || '';
+    document.getElementById('saveNotesBtn').onclick = () => { localStorage.setItem('mla_notes', notesEl.value); document.getElementById('saveNotesMsg').textContent = 'Saved!'; updateStats(); setTimeout(() => document.getElementById('saveNotesMsg').textContent = '', 1500); };
+
+    function updateStats() {
+      document.getElementById('statLessons').textContent = `${completedLessons.length} / ${LESSONS.length}`;
+      document.getElementById('progressLessons').style.width = `${(completedLessons.length / LESSONS.length) * 100}%`;
+      const pct = earTotal ? Math.round((earScore / earTotal) * 100) : 0;
+      document.getElementById('statQuizScore').textContent = `${pct}%`; document.getElementById('progressQuiz').style.width = `${pct}%`;
+      document.getElementById('statSavedProg').textContent = bookmarks.length + (notesEl.value.trim() ? 1 : 0);
+      const ul = document.getElementById('bookmarksList');
+      ul.innerHTML = bookmarks.length ? bookmarks.map(b => `<li>${b}</li>`).join('') : '<li>Bookmark မရှိသေးပါ။</li>';
+    }
+
+    renderPiano(); renderGuitar(); updateChordInfo(); updateScaleInfo(); renderProgression();
+    renderBeatDots(); renderSequencer(); renderMelodyRoll(); renderLessons(); renderQuiz();
+  </script>
+  <nav class="mobile-bottom-nav" id="mobileNav" aria-label="Quick navigation">
+    <button class="nav-btn active" data-tab="home"><span>⌂</span><small>Home</small></button>
+    <button class="nav-btn" data-tab="learn"><span>▤</span><small>Learn</small></button>
+    <button class="nav-btn" data-tab="piano"><span>♫</span><small>Piano</small></button>
+    <button class="nav-btn" data-tab="guitar"><span>♬</span><small>Guitar</small></button>
+    <button class="nav-btn" data-tab="studio"><span>▦</span><small>Studio</small></button>
+  </nav>
+</body>
+</html>
